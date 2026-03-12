@@ -4,22 +4,17 @@ A FastAPI-based gateway service that acts as a central API layer for LLM request
 
 ## Architecture
 
-```
-Client
-  ↓
-POST /generate
-  ↓
-Rate Limiter
-  ↓
-Cache Layer
-  ↓
-LLM Client Service
-  ↓
-OpenAI API
-  ↓
-Token Usage Tracker
-  ↓
-Response Returned
+```mermaid
+flowchart LR
+    A([Client]) --> B[POST /generate]
+    B --> C[Rate Limiter]
+    C -->|allowed| D[Cache Layer]
+    C -->|blocked| E([429 Too Many Requests])
+    D -->|cache hit| F([Return Cached Response])
+    D -->|cache miss| G[LLM Client Service]
+    G --> H([OpenAI API])
+    H --> I[Token Usage Tracker]
+    I --> J([Response Returned])
 ```
 
 ## API Endpoints
